@@ -3,7 +3,11 @@ import type { EvalPortalRecord, MarkEntry, MarkEntryPayload, StudentRankSummary 
 const MANUAL_MARKS_KEY = "ssapms_erp_manual_marks_v1";
 const OVERRIDES_KEY = "ssapms_erp_overrides_v1";
 
-const EVAL_ENDPOINTS = ["/eval-api/evaluations", "http://localhost:5000/api/evaluations"];
+const EVAL_ENDPOINTS = [
+  ...(import.meta.env.VITE_EVAL_API_URL ? [`${String(import.meta.env.VITE_EVAL_API_URL).replace(/\/$/, "")}/evaluations`] : []),
+  "/eval-api/evaluations",
+  "http://localhost:5000/api/evaluations",
+];
 
 export function calculateGrade(percentage: number): { grade: string; gradePoints: number } {
   if (percentage >= 90) return { grade: "O", gradePoints: 10 };

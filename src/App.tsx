@@ -1,4 +1,4 @@
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter, HashRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/context/AuthContext";
@@ -16,16 +16,18 @@ const queryClient = new QueryClient({
   },
 });
 
+const Router = import.meta.env.VITE_HASH_ROUTER === "true" ? HashRouter : BrowserRouter;
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <TooltipProvider>
-          <BrowserRouter>
+          <Router>
             <AuthProvider>
               <AppRoutes />
             </AuthProvider>
-          </BrowserRouter>
+          </Router>
         </TooltipProvider>
         <Toaster richColors position="top-right" closeButton toastOptions={{ className: "font-sans" }} />
       </ThemeProvider>
