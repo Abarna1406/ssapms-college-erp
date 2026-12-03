@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
+  EVAL_STREAM_ENDPOINTS,
   computeStudentRanks,
   createManualMarkEntry,
   fetchEvalPortalEvaluations,
@@ -31,11 +32,56 @@ export function useMarks() {
       }
       return result;
     },
-    refetchInterval: 3000,
+    staleTime: 0,
+    gcTime: 0,
+    refetchInterval: 2000,
     refetchIntervalInBackground: true,
-    refetchOnWindowFocus: true,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: "always",
     retry: false,
   });
+
+  // Push-refresh immediately when EvalSuite approves/updates marks or when tab gains focus
+  useEffect(() => {
+    const triggerImmediateSync = () => {
+      refetch();
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        triggerImmediateSync();
+      }
+    };
+    window.addEventListener("focus", triggerImmediateSync);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    let activeSource: EventSource | null = null;
+    if (typeof EventSource !== "undefined" && EVAL_STREAM_ENDPOINTS.length > 0) {
+      let idx = 0;
+      const connectStream = () => {
+        if (idx >= EVAL_STREAM_ENDPOINTS.length) return;
+        const es = new EventSource(EVAL_STREAM_ENDPOINTS[idx]);
+        activeSource = es;
+        es.addEventListener("evaluation-updated", () => {
+          queryClient.invalidateQueries({ queryKey: ["eval-portal-evaluations"] });
+          refetch();
+        });
+        es.onerror = () => {
+          es.close();
+          if (idx + 1 < EVAL_STREAM_ENDPOINTS.length) {
+            idx += 1;
+            connectStream();
+          }
+        };
+      };
+      connectStream();
+    }
+
+    return () => {
+      window.removeEventListener("focus", triggerImmediateSync);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      activeSource?.close();
+    };
+  }, [queryClient, refetch]);
 
   const evalConnected = evalData?.connected ?? false;
 

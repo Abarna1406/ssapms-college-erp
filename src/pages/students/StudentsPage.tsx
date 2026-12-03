@@ -16,6 +16,7 @@ import { TableSkeleton } from "@/components/ui/Skeleton";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useStudents, useDeleteStudent, useBulkDeleteStudents } from "@/hooks/useStudents";
 import { useDepartments } from "@/hooks/useDepartments";
+import { useMarks } from "@/hooks/useMarks";
 import type { Student } from "@/types/student";
 import { arrayToCsv, downloadBlob } from "@/lib/utils";
 import { StudentFormDrawer } from "./StudentFormDrawer";
@@ -40,6 +41,12 @@ export default function StudentsPage() {
     [page, debouncedSearch, departmentId, status]
   );
   const { data, isLoading, isFetching } = useStudents(params);
+  const { studentRanks } = useMarks();
+  const rankByReg = useMemo(() => {
+    const map = new Map<string, (typeof studentRanks)[number]>();
+    for (const r of studentRanks) map.set(r.registerNumber.toUpperCase(), r);
+    return map;
+  }, [studentRanks]);
   const deleteMutation = useDeleteStudent();
   const bulkDeleteMutation = useBulkDeleteStudents();
 
@@ -147,7 +154,10 @@ export default function StudentsPage() {
                 </tr>
               </thead>
               <tbody>
-                {data.content.map((s) => (
+                {data.content.map((s) => {
+                  const liveRank = rankByReg.get(s.registerNumber.toUpperCase());
+                  const displayCgpa = liveRank ? liveRank.cgpa : s.cgpa;
+                  return (
                   <tr key={s.id} className="border-b border-border/70 last:border-0 hover:bg-muted/40 transition-colors">
                     <td className="px-5 py-3.5"><Checkbox checked={selected.has(s.id)} onCheckedChange={() => toggleOne(s.id)} /></td>
                     <td className="cursor-pointer px-2 py-3.5" onClick={() => navigate(`/students/${s.id}`)}>
@@ -155,7 +165,7 @@ export default function StudentsPage() {
                         <Avatar src={s.profileImageUrl} name={s.name} size={34} />
                         <div className="min-w-0">
                           <p className="truncate font-medium hover:text-primary-600">{s.name}</p>
-                          <p className="text-xs text-muted-foreground">{s.registerNumber}</p>
+                          <p className="text-xs text-muted-foreground">{s.registerNumber}{liveRank ? ` · Rank #${liveRank.rank}` : ""}</p>
                         </div>
                       </div>
                     </td>
@@ -164,7 +174,7 @@ export default function StudentsPage() {
                     <td className="px-5 py-3.5">
                       <span className={s.attendancePercentage < 75 ? "font-medium text-red-600" : "font-medium text-emerald-600"}>{s.attendancePercentage}%</span>
                     </td>
-                    <td className="px-5 py-3.5 font-medium">{s.cgpa.toFixed(2)}</td>
+                    <td className="px-5 py-3.5 font-medium">{displayCgpa.toFixed(2)}</td>
                     <td className="px-5 py-3.5"><StatusBadge status={s.status} /></td>
                     <td className="px-5 py-3.5">
                       <div className="flex items-center justify-end gap-1">
@@ -173,7 +183,8 @@ export default function StudentsPage() {
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

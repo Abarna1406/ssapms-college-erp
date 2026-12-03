@@ -79,6 +79,32 @@ export default function DashboardPage() {
         </Card>
       )}
 
+      {!myRank && evalConnected && evalApproved.length > 0 && (
+        <Card className="border-emerald-200/80 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20">
+          <CardContent className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="success" dot>EvalPortal Live Sync</Badge>
+                <span className="text-sm font-semibold">
+                  {evalApproved.length} Approved Mark Entries Synced
+                </span>
+              </div>
+              <div className="mt-1.5 flex flex-wrap gap-2 text-xs text-muted-foreground">
+                {evalApproved.slice(0, 4).map((m) => (
+                  <span key={m.id} className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-0.5">
+                    <strong className="text-foreground">{m.studentName}</strong> ({m.registerNumber}):{" "}
+                    <span className="font-mono font-semibold text-primary-600">{m.marks}/{m.maxMarks}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+            <Link to="/examination" className="shrink-0">
+              <Button size="sm" variant="default">View Marks &amp; Ranks <ArrowRight className="h-3.5 w-3.5" /></Button>
+            </Link>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Stat cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {statsLoading || !stats ? (

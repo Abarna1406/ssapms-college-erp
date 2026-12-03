@@ -10,6 +10,8 @@ const EVAL_ENDPOINTS = [
   "http://localhost:5000/api/evaluations",
 ];
 
+export const EVAL_STREAM_ENDPOINTS = EVAL_ENDPOINTS.map((u) => `${u}/stream`);
+
 export function calculateGrade(percentage: number): { grade: string; gradePoints: number } {
   if (percentage >= 90) return { grade: "O", gradePoints: 10 };
   if (percentage >= 80) return { grade: "A+", gradePoints: 9 };
@@ -317,9 +319,11 @@ export function saveCachedEvalRecords(records: EvalPortalRecord[]) {
 }
 
 export async function fetchEvalPortalEvaluations(): Promise<{ connected: boolean; records: EvalPortalRecord[] }> {
+  const bust = `_t=${Date.now()}`;
   for (const url of EVAL_ENDPOINTS) {
     try {
-      const res = await fetch(url, { cache: "no-store" });
+      const sep = url.includes("?") ? "&" : "?";
+      const res = await fetch(`${url}${sep}${bust}`, { cache: "no-store" });
       if (!res.ok) continue;
       const contentType = res.headers.get("content-type") || "";
       if (!contentType.includes("application/json")) continue;

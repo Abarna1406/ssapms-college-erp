@@ -127,6 +127,90 @@ const CORE_EVAL_STUDENTS: Student[] = [
     status: "ACTIVE",
     createdAt: "2024-07-01T00:00:00.000Z",
   },
+  {
+    id: "stu-23urcs003",
+    registerNumber: "23URCS003",
+    name: "Abarna",
+    email: "abarna.23@college.edu",
+    phone: "98405 23003",
+    department: cseDept.name,
+    departmentId: cseDept.id,
+    semester: 5,
+    gender: "FEMALE",
+    dob: "2005-06-14T00:00:00.000Z",
+    bloodGroup: "O+",
+    address: "Virudhunagar, Tamil Nadu",
+    guardianName: "Parent",
+    guardianPhone: "98405 13003",
+    profileImageUrl: faker.image.avatarGitHub(),
+    attendancePercentage: 92.0,
+    cgpa: 8.6,
+    status: "ACTIVE",
+    createdAt: "2024-07-01T00:00:00.000Z",
+  },
+  {
+    id: "stu-23urcs025",
+    registerNumber: "23URCS025",
+    name: "Dhanamalini",
+    email: "dhanamalini.23@college.edu",
+    phone: "98406 23025",
+    department: cseDept.name,
+    departmentId: cseDept.id,
+    semester: 5,
+    gender: "FEMALE",
+    dob: "2005-04-10T00:00:00.000Z",
+    bloodGroup: "A+",
+    address: "Madurai, Tamil Nadu",
+    guardianName: "Parent",
+    guardianPhone: "98406 13025",
+    profileImageUrl: faker.image.avatarGitHub(),
+    attendancePercentage: 91.5,
+    cgpa: 8.4,
+    status: "ACTIVE",
+    createdAt: "2024-07-01T00:00:00.000Z",
+  },
+  {
+    id: "stu-23urcs006",
+    registerNumber: "23URCS006",
+    name: "Afreen",
+    email: "afreen.23@college.edu",
+    phone: "98407 23006",
+    department: cseDept.name,
+    departmentId: cseDept.id,
+    semester: 5,
+    gender: "FEMALE",
+    dob: "2005-03-18T00:00:00.000Z",
+    bloodGroup: "B+",
+    address: "Sivakasi, Tamil Nadu",
+    guardianName: "Parent",
+    guardianPhone: "98407 13006",
+    profileImageUrl: faker.image.avatarGitHub(),
+    attendancePercentage: 90.0,
+    cgpa: 8.2,
+    status: "ACTIVE",
+    createdAt: "2024-07-01T00:00:00.000Z",
+  },
+  {
+    id: "stu-21cs057",
+    registerNumber: "21CS057",
+    name: "Lakshmi",
+    email: "lakshmi.21@college.edu",
+    phone: "98408 21057",
+    department: cseDept.name,
+    departmentId: cseDept.id,
+    semester: 5,
+    gender: "FEMALE",
+    dob: "2004-09-12T00:00:00.000Z",
+    bloodGroup: "O+",
+    address: "Chennai, Tamil Nadu",
+    guardianName: "Parent",
+    guardianPhone: "98408 11057",
+    profileImageUrl: faker.image.avatarGitHub(),
+    attendancePercentage: 89.0,
+    cgpa: 7.9,
+    status: "ACTIVE",
+    createdAt: "2024-07-01T00:00:00.000Z",
+  },
 ];
 
 let students: Student[] = [
@@ -215,10 +299,14 @@ export function setupMockServer() {
     const body = JSON.parse(config.data);
     if (body.password?.length < 4) return [401, { message: "Invalid email or password." }];
     const emailLower = String(body.email || "").toLowerCase();
+    const regInEmail = emailLower.match(/(\d{2}[a-z]{2,4}\d{3})/i)?.[1]?.toUpperCase();
     const matchedStudent = CORE_EVAL_STUDENTS.find(
-      (s) => emailLower.includes(s.registerNumber.toLowerCase()) || emailLower.includes(s.name.split(" ")[0].toLowerCase())
+      (s) =>
+        (regInEmail && s.registerNumber.toUpperCase() === regInEmail) ||
+        emailLower.includes(s.registerNumber.toLowerCase()) ||
+        emailLower.includes(s.name.split(" ")[0].toLowerCase())
     );
-    const isStudent = emailLower.includes("student") || Boolean(matchedStudent);
+    const isStudent = emailLower.includes("student") || Boolean(regInEmail) || Boolean(matchedStudent);
     const role = emailLower.includes("admin")
       ? "ADMIN"
       : emailLower.includes("hod")
@@ -239,13 +327,13 @@ export function setupMockServer() {
           role === "STUDENT"
             ? {
                 id: studentProfile.id,
-                name: studentProfile.name,
+                name: matchedStudent ? studentProfile.name : regInEmail ? `Student (${regInEmail})` : studentProfile.name,
                 email: body.email,
                 role: "STUDENT",
                 department: studentProfile.department,
-                registerNumber: studentProfile.registerNumber,
+                registerNumber: regInEmail || studentProfile.registerNumber,
                 semester: studentProfile.semester,
-                designation: `B.E. CSE · ${studentProfile.registerNumber}`,
+                designation: `B.E. CSE · ${regInEmail || studentProfile.registerNumber}`,
                 avatarUrl: studentProfile.profileImageUrl,
               }
             : {
