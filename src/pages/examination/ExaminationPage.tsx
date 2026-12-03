@@ -217,8 +217,9 @@ export default function ExaminationPage() {
                 )}
               </div>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Marks approved by faculty on the Answer Sheet Evaluation site automatically enter this ERP and update Totals & Ranks
-                {lastSyncedAt ? ` · Last synced ${new Date(lastSyncedAt).toLocaleTimeString()}` : ""}.
+                {!evalConnected && typeof window !== "undefined" && window.location.protocol === "https:" && !import.meta.env.VITE_EVAL_API_URL
+                  ? "HTTPS sites (like GitHub Pages) cannot read local http://localhost:5000 directly due to browser security. Use http://localhost:5174/ for live local sync with http://localhost:5173/."
+                  : `Marks approved by faculty on the Answer Sheet Evaluation site automatically enter this ERP and update Totals & Ranks${lastSyncedAt ? ` · Last synced ${new Date(lastSyncedAt).toLocaleTimeString()}` : ""}.`}
               </p>
             </div>
           </div>
@@ -407,19 +408,19 @@ export default function ExaminationPage() {
           </Tabs.Content>
         </Tabs.Root>
       ) : (
-        <Tabs.Root defaultValue="rank-sheet" className="space-y-4">
+        <Tabs.Root defaultValue="mark-entries" className="space-y-4">
           <Tabs.List className="inline-flex flex-wrap gap-1 rounded-xl border border-border bg-muted/40 p-1">
-            <Tabs.Trigger
-              value="rank-sheet"
-              className="rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-colors data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
-            >
-              Rank & Total Sheet ({studentRanks.length})
-            </Tabs.Trigger>
             <Tabs.Trigger
               value="mark-entries"
               className="rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-colors data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
             >
               All Mark Entries ({allApprovedMarks.length})
+            </Tabs.Trigger>
+            <Tabs.Trigger
+              value="rank-sheet"
+              className="rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-colors data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+            >
+              Rank & Total Sheet ({studentRanks.length})
             </Tabs.Trigger>
             <Tabs.Trigger
               value="eval-feed"

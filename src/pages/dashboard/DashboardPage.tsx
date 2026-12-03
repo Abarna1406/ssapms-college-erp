@@ -26,7 +26,7 @@ export default function DashboardPage() {
   const { data: distribution } = useDepartmentDistribution();
   const { data: activities } = useRecentActivities();
   const { data: events } = useUpcomingEvents();
-  const { evalConnected, evalApproved, studentRanks } = useMarks();
+  const { evalConnected, evalApproved, studentRanks, allApprovedMarks } = useMarks();
 
   const myRank = user?.role === "STUDENT"
     ? studentRanks.find((s) => (user.registerNumber ? s.registerNumber === user.registerNumber.toUpperCase() : s.studentName === user.name)) || studentRanks[0]
@@ -231,8 +231,16 @@ export default function DashboardPage() {
               ))}
             </CardContent>
             {evalConnected && (
-              <div className="border-t border-border px-6 py-3 text-xs text-muted-foreground">
-                EvalPortal Live: <strong className="text-emerald-600">{evalApproved.length} approved</strong> mark entries synced
+              <div className="border-t border-border px-6 py-3 space-y-2">
+                <p className="text-xs text-muted-foreground">
+                  EvalPortal Live: <strong className="text-emerald-600">{evalApproved.length} approved</strong> mark entries synced
+                </p>
+                {allApprovedMarks.slice(0, 3).map((m) => (
+                  <div key={m.id} className="flex items-center justify-between text-xs">
+                    <span className="truncate font-medium">{m.id} · {m.studentName}</span>
+                    <span className="shrink-0 font-mono text-primary-600">{m.marks}/{m.maxMarks}</span>
+                  </div>
+                ))}
               </div>
             )}
           </Card>

@@ -2,6 +2,7 @@ import type { EvalPortalRecord, MarkEntry, MarkEntryPayload, StudentRankSummary 
 
 const MANUAL_MARKS_KEY = "ssapms_erp_manual_marks_v1";
 const OVERRIDES_KEY = "ssapms_erp_overrides_v1";
+const EVAL_CACHE_KEY = "ssapms_eval_synced_cache_v1";
 
 const EVAL_ENDPOINTS = [
   ...(import.meta.env.VITE_EVAL_API_URL ? [`${String(import.meta.env.VITE_EVAL_API_URL).replace(/\/$/, "")}/evaluations`] : []),
@@ -298,6 +299,23 @@ export function saveMarkOverride(id: string, patch: Partial<MarkEntry>) {
   }
 }
 
+export function loadCachedEvalRecords(): EvalPortalRecord[] {
+  try {
+    const raw = localStorage.getItem(EVAL_CACHE_KEY);
+    return raw ? (JSON.parse(raw) as EvalPortalRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCachedEvalRecords(records: EvalPortalRecord[]) {
+  try {
+    localStorage.setItem(EVAL_CACHE_KEY, JSON.stringify(records));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export async function fetchEvalPortalEvaluations(): Promise<{ connected: boolean; records: EvalPortalRecord[] }> {
   for (const url of EVAL_ENDPOINTS) {
     try {
@@ -307,13 +325,14 @@ export async function fetchEvalPortalEvaluations(): Promise<{ connected: boolean
       if (!contentType.includes("application/json")) continue;
       const json = (await res.json()) as { success?: boolean; evaluations?: EvalPortalRecord[] };
       if (Array.isArray(json.evaluations)) {
+        saveCachedEvalRecords(json.evaluations);
         return { connected: true, records: json.evaluations };
       }
     } catch {
       // try next endpoint
     }
   }
-  return { connected: false, records: [] };
+  return { connected: false, records: loadCachedEvalRecords() };
 }
 
 export async function pushEvalPortalUpdate(

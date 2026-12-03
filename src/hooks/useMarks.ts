@@ -31,7 +31,8 @@ export function useMarks() {
       }
       return result;
     },
-    refetchInterval: 3500,
+    refetchInterval: 3000,
+    refetchIntervalInBackground: true,
     refetchOnWindowFocus: true,
     retry: false,
   });
